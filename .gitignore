@@ -1,0 +1,9 @@
+.DS_Store
+*.ogg
+*.mp3
+*.m4a
+*.wav
+*.txt
+laudos_gerados/*
+!laudos_gerados/laudo_ultrassom_thor.docx
+!laudos_gerados/laudo_ultrassom_thor.md

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DUDA Diagnóstica • Escriba Clínico Veterinário</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="icon" type="image/png" href="/assets/logo_duda.png">
+</head>
+<body>
+
+    <!-- Header Institucional -->
+    <header class="app-header">
+        <div class="brand-wrapper">
+            <img src="/assets/logo_duda.png" alt="DUDA Medicina Veterinária Diagnóstica" class="brand-logo" onerror="this.style.display='none'">
+            <div class="brand-text">
+                <h1>DUDA Diagnóstica • Escriba Clínico</h1>
+                <p>Transcrição Segura de Áudio & Geração Oficial de Laudos Ultrassonográficos</p>
+            </div>
+        </div>
+        <div class="header-badges">
+            <span class="badge-pill badge-offline">
+                <span style="font-size: 10px;">🟢</span> Whisper Offline & LGPD Protegida
+            </span>
+            <button type="button" class="btn-header" id="btnExemploCookie">🩺 Exemplo Cookie</button>
+            <button type="button" class="btn-header" id="btnExemploThor">🐕 Exemplo Thor</button>
+            <button type="button" class="btn-header" id="btnOpenHistory">📂 Histórico</button>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="main-content">
+
+        <!-- Zona de Upload Drag & Drop -->
+        <section class="upload-card" id="dropZone">
+            <div class="upload-icon">🎙️</div>
+            <h2 class="upload-title">Arraste aqui o áudio da consulta ou clique para selecionar</h2>
+            <p class="upload-desc">Suporta áudios do WhatsApp e gravações (.ogg, .mp3, .m4a, .wav)</p>
+            <input type="file" id="audioInput" accept="audio/*,.ogg,.mp3,.m4a,.wav" style="display: none;">
+            
+            <div class="audio-preview-box" id="audioPreviewBox" style="display: none;" onclick="event.stopPropagation();">
+                <span id="audioFileName" style="font-weight: 600; font-size: 0.85rem; color: var(--primary);">audio.ogg</span>
+                <audio id="audioPlayer" controls style="height: 36px;"></audio>
+                <button type="button" id="btnStartTranscription" class="btn-action btn-pdf" style="margin-top: 8px;">
+                    ⚡ Iniciar Transcrição & Estruturação
+                </button>
+            </div>
+        </section>
+
+        <!-- Barra de Progresso e Etapas -->
+        <section class="progress-card" id="progressCard" style="display: none;">
+            <div class="stepper-header">
+                <div class="step-item active" id="step-1">
+                    <div class="step-circle">1</div>
+                    <span>Áudio Recebido</span>
+                </div>
+                <div class="step-item" id="step-2">
+                    <div class="step-circle">2</div>
+                    <span>Transcrição Whisper</span>
+                </div>
+                <div class="step-item" id="step-3">
+                    <div class="step-circle">3</div>
+                    <span>Estruturação Clínica</span>
+                </div>
+                <div class="step-item" id="step-4">
+                    <div class="step-circle">4</div>
+                    <span>Documentos Prontos</span>
+                </div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-status-text" id="progressLabel">
+                <span>⏳</span> Processando áudio...
+            </div>
+        </section>
+
+        <!-- Painel de Resultados (Tabs) -->
+        <section class="results-card" id="resultsCard" style="display: none;">
+            <nav class="tab-nav">
+                <button type="button" class="tab-btn active" data-tab="tabEditor">
+                    📋 Editor Clínico Estruturado
+                </button>
+                <button type="button" class="tab-btn" data-tab="tabTranscricao">
+                    📝 Transcrição Literal Bruta
+                </button>
+                <button type="button" class="tab-btn" data-tab="tabPrevia">
+                    👁️ Pré-visualização do Laudo Oficial
+                </button>
+            </nav>
+
+            <!-- Aba 1: Editor Clínico -->
+            <div class="tab-content tab-pane" id="tabEditor" style="display: block;">
+                <!-- Identificação do Paciente -->
+                <div class="section-title-bar">
+                    <span>Identificação do Paciente</span>
+                    <span style="font-size: 0.75rem; font-weight: normal; opacity: 0.9;">Tabela Oficial DUDA</span>
+                </div>
+                <div class="patient-grid">
+                    <div class="form-group">
+                        <label>Paciente:</label>
+                        <input type="text" class="form-input" id="inputPaciente">
+                    </div>
+                    <div class="form-group">
+                        <label>Espécie:</label>
+                        <input type="text" class="form-input" id="inputEspecie">
+                    </div>
+                    <div class="form-group">
+                        <label>Raça:</label>
+                        <input type="text" class="form-input" id="inputRaca">
+                    </div>
+                    <div class="form-group">
+                        <label>Sexo / Reprodutivo:</label>
+                        <input type="text" class="form-input" id="inputSexo">
+                    </div>
+                    <div class="form-group">
+                        <label>Idade:</label>
+                        <input type="text" class="form-input" id="inputIdade">
+                    </div>
+                    <div class="form-group">
+                        <label>Responsável (Tutor):</label>
+                        <input type="text" class="form-input" id="inputResponsavel">
+                    </div>
+                    <div class="form-group">
+                        <label>Data do Exame:</label>
+                        <input type="text" class="form-input" id="inputData">
+                    </div>
+                    <div class="form-group">
+                        <label>Médico(a) Solicitante:</label>
+                        <input type="text" class="form-input" id="inputSolicitante">
+                    </div>
+                    <div class="form-group">
+                        <label>Clínica / Hospital:</label>
+                        <input type="text" class="form-input" id="inputClinica">
+                    </div>
+                </div>
+
+                <!-- Relatório dos Órgãos -->
+                <div class="section-title-bar">
+                    <span>Relatório Ultrassonográfico Abdominal</span>
+                    <span style="font-size: 0.75rem; font-weight: normal; opacity: 0.9;">Roteiro Oficial com Guardrails</span>
+                </div>
+                <div class="organs-list" id="organsListContainer">
+                    <!-- Cards gerados dinamicamente via JS -->
+                </div>
+
+                <!-- Impressão Diagnóstica -->
+                <div class="section-title-bar">
+                    <span>Impressão Diagnóstica</span>
+                    <button type="button" class="btn-small" onclick="addConclusion()" style="color: #ffffff; background: rgba(255,255,255,0.2); border: none;">
+                        + Adicionar Conclusão
+                    </button>
+                </div>
+                <div class="conclusions-list" id="conclusionsListContainer">
+                    <!-- Tópicos gerados dinamicamente -->
+                </div>
+
+                <!-- Imagens do Exame Ultrassonografico -->
+                <div class="section-title-bar" style="margin-top: 20px;">
+                    <span>Imagens do Exame Ultrassonografico</span>
+                    <span style="font-size: 0.75rem; font-weight: normal; opacity: 0.9;">Grade 2 Colunas no PDF</span>
+                </div>
+                <div id="photoDropZone" style="border: 2px dashed #cbd5e1; border-radius: 8px; padding: 20px; text-align: center; cursor: pointer; background: #f8fafc; margin-top: 10px;">
+                    <p style="margin: 0; font-weight: 600; color: #334155;">Arraste aqui as fotos do ultrassom ou clique para selecionar</p>
+                    <p style="margin: 4px 0 0; font-size: 0.85rem; color: #64748b;">Suporta multiplos arquivos (.jpg, .png)</p>
+                    <input type="file" id="photoInput" accept="image/*" multiple style="display: none;">
+                </div>
+                <div id="photosPreviewGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 14px;"></div>
+            </div>
+
+            <!-- Aba 2: Transcrição Bruta -->
+            <div class="tab-content tab-pane" id="tabTranscricao" style="display: none;">
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">
+                    Texto literal capturado pelo modelo Whisper a partir do áudio da consulta:
+                </p>
+                <textarea id="rawTranscriptText" style="width: 100%; min-height: 250px; padding: 12px; font-size: 0.9rem; line-height: 1.5; border: 1px solid var(--border); border-radius: 8px; font-family: monospace;"></textarea>
+                <div style="margin-top: 12px; display: flex; gap: 10px;">
+                    <button type="button" class="btn-action btn-update" id="btnReparseText">
+                        🔄 Reestruturar Laudo a partir deste Texto
+                    </button>
+                </div>
+            </div>
+
+            <!-- Aba 3: Pré-visualização do Documento -->
+            <div class="tab-content tab-pane" id="tabPrevia" style="display: none;">
+                <div class="preview-container">
+                    <img id="previewDocImage" class="preview-image" alt="Prévia do Laudo Oficial" style="display: none;">
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Barra Fixa Inferior com Ações Rápidas (1 Clique) -->
+    <footer class="action-bar" id="actionBar" style="display: none;">
+        <div class="action-bar-left">
+            <span style="font-size: 1.1rem;">📄</span>
+            <div>
+                <strong style="color: var(--text-dark); font-size: 0.9rem;">Laudo Oficial DUDA Pronto</strong>
+                <p style="font-size: 0.75rem; color: var(--text-muted);">Assinatura: Dra. Nara Pereira do Amaral Campos (CRMV SP 34372)</p>
+            </div>
+        </div>
+        <div class="action-bar-right">
+            <button type="button" class="btn-action btn-update" id="btnRegenerate">
+                🔄 Salvar Alterações
+            </button>
+            <a href="#" class="btn-action btn-docx" id="btnDownloadDocx" download>
+                📥 Baixar Word (.docx)
+            </a>
+            <a href="#" class="btn-action btn-pdf" id="btnDownloadPdf" download>
+                📄 Baixar PDF (.pdf)
+            </a>
+        </div>
+    </footer>
+
+    <!-- Modal de Histórico de Laudos -->
+    <div class="modal-overlay" id="historyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="color: var(--primary);">📂 Histórico de Laudos Gerados</h3>
+                <button type="button" id="btnCloseHistory" style="background: none; border: none; font-size: 1.2rem; cursor: pointer;">✕</button>
+            </div>
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Arquivo</th>
+                        <th>Data de Modificação</th>
+                        <th>Tamanho</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                    <!-- Itens carregados via JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
